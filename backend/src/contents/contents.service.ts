@@ -48,7 +48,10 @@ export class ContentsService {
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (error) throw new InternalServerErrorException(error.message);
+    if (error) {
+      console.error('ERREUR SUPABASE (findAll):', error);
+      throw new InternalServerErrorException(error.message);
+    }
     return data;
   }
 
@@ -66,24 +69,28 @@ export class ContentsService {
 
   // Créer un nouveau contenu
   async create(dto: CreateContentDto) {
+    const payload = {
+      title: dto.title,
+      slug: dto.slug,
+      summary: dto.summary,
+      body: dto.body,
+      status: dto.status || ContentStatus.DRAFT,
+      visibility: dto.visibility,
+      category: dto.category,
+    };
+
     const { data, error } = await this.supabase
       .from('contents')
-      .insert([
-        {
-          title: dto.title,
-          slug: dto.slug,
-          summary: dto.summary,
-          body: dto.body,
-          status: dto.status || ContentStatus.DRAFT,
-          visibility: dto.visibility,
-          category: dto.category,
-        },
-      ])
-      .select()
-      .single();
+      .insert([payload])
+      .select();
 
-    if (error) throw new InternalServerErrorException(error.message);
-    return data;
+    // S'il y a une erreur SQL / Supabase, on l'affiche EN ROUGE dans le terminal NestJS
+    if (error) {
+      console.error('ERREUR SUPABASE (create):', error);
+      throw new InternalServerErrorException(error.message);
+    }
+
+    return data ? data[0] : null;
   }
 
   // Mettre à jour le statut du workflow (DRAFT -> REVIEW -> PUBLISHED)
@@ -98,4 +105,8 @@ export class ContentsService {
     if (error) throw new InternalServerErrorException(error.message);
     return data;
   }
+
+  
+
+  
 }
