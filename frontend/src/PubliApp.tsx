@@ -3,26 +3,23 @@ import { Header } from './components/Public/Header';
 import { DocumentCard } from './components/Public/DocumentCard';
 import { ChatbotWidget } from './components/Public/ChatbotWidget';
 import type { PublicDocument } from './types/public';
-import { publicService, type NewsItem, type GuideItem } from './services/publicApi';
+import { publicService, type NewsItem } from './services/publicApi';
 
 export default function PublicApp() {
   const [searchQuery, setSearchQuery] = useState('');
   const [news, setNews] = useState<NewsItem[]>([]);
-  const [guides, setGuides] = useState<GuideItem[]>([]);
   const [documents, setDocuments] = useState<PublicDocument[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Charger les actualités, les guides et les VRAIS documents admin
+  // Charger les actualités et les documents
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [newsData, guidesData, docsData] = await Promise.all([
+        const [newsData, docsData] = await Promise.all([
           publicService.getNews(),
-          publicService.getGuides(),
           publicService.getDocuments(),
         ]);
         setNews(newsData);
-        setGuides(guidesData);
         setDocuments(docsData);
       } catch (error) {
         console.error('Erreur lors du chargement des données publiques:', error);
@@ -33,6 +30,11 @@ export default function PublicApp() {
 
     fetchData();
   }, []);
+
+  // Redirection vers la page globale des guides au clic
+  const handleAllGuidesClick = () => {
+    window.location.href = '/guides';
+  };
 
   // Filtrage dynamique sur les vrais documents
   const filteredDocs = documents.filter(
@@ -74,29 +76,26 @@ export default function PublicApp() {
           </p>
         </section>
 
-        {/* GUIDES PRATIQUES */}
-        <section className="space-y-4">
-          <h2 className="text-2xl font-extrabold text-[#0f2c59]">Guides & Fiches Pratiques</h2>
-          {loading ? (
-            <p className="text-sm text-gray-500">Chargement des guides...</p>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-              {guides.map((guide) => (
-                <div
-                  key={guide.id}
-                  className={`${guide.color} text-white p-4 rounded-2xl shadow-sm hover:opacity-90 transition-opacity cursor-pointer flex flex-col justify-between h-32`}
-                >
-                  <div>
-                    <h3 className="font-extrabold text-sm leading-tight">{guide.title}</h3>
-                    <p className="text-xs text-white/80 mt-1">{guide.subtitle}</p>
-                  </div>
-                  <span className="text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded w-max">
-                    {guide.sources.length} source(s)
-                  </span>
-                </div>
-              ))}
+        {/* GUIDES & FICHES PRATIQUES (BLOC UNIQUE CLIQUABLE) */}
+        <section>
+          <button
+            onClick={handleAllGuidesClick}
+            className="w-full text-left bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all group flex items-center justify-between cursor-pointer focus:outline-none"
+          >
+            <div className="space-y-1">
+              <h2 className="text-2xl font-extrabold text-[#0f2c59] group-hover:text-blue-600 transition-colors">
+                Guides & Fiches Pratiques
+              </h2>
+              <p className="text-sm text-gray-500">
+                Consultez le guide interactif complet et toutes les fiches d'accueil de la haute école.
+              </p>
             </div>
-          )}
+            
+            <div className="flex items-center gap-2 text-blue-600 font-extrabold text-sm group-hover:translate-x-1 transition-transform">
+              <span>Accéder aux guides</span>
+              <span className="text-lg">&rarr;</span>
+            </div>
+          </button>
         </section>
 
         {/* ACTUALITÉS */}

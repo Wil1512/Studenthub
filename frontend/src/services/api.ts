@@ -41,3 +41,12 @@ export const contentService = {
     return response.json();
   },
 };
+
+export const publicationService = {
+  // Récupérer les publications enregistrées
+  async getSavedPublications(): Promise<Content[]> {
+    const response = await fetch(`${API_URL}/admin/publications`);
+    if (!response.ok) throw new Error('Erreur lors du chargement des publications');
+    return response.json();
+  },
+};

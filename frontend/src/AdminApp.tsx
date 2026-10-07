@@ -7,6 +7,8 @@ import { RealtimeChart } from './components/Admin/Chart_temp_r';
 import { ContentFormTab } from './components/Admin/ContentForm';
 import { GuidesTab } from './components/Admin/Guides_Admin';
 import { DocumentsTab } from './components/Admin/Documents_Admin';
+import { QRCodeGenerator } from './components/Admin/QRCodeGenerator';
+import { PublicationsTab } from './components/Admin/Publications_Admin';
 
 const ADMIN_SEARCH_DATABASE: SearchResultItem[] = [
   { id: 'nav-1', title: 'Tableau de bord', category: 'Navigation', type: 'navigation', tabTarget: 'dashboard' },
@@ -247,6 +249,22 @@ export default function AdminApp() {
 
             <RealtimeChart chartData={chartData} />
 
+            {/* TEST VISIBLE - GESTION ET AFFICHAGE DES ERREURS DE SAISIE */}
+            {Object.keys(errors).length > 0 && (
+              <div className="bg-red-50 border border-red-200 rounded-2xl p-5 shadow-sm space-y-2">
+                <h3 className="text-base font-bold text-red-700 flex items-center gap-2">
+                  <span>⚠️</span> Tests visibles (Erreurs de saisie détectées)
+                </h3>
+                <ul className="list-disc list-inside text-sm text-red-600 space-y-1">
+                  {Object.entries(errors).map(([field, err]) => (
+                    <li key={field}>
+                      <strong className="capitalize">{field} :</strong> {err}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div className="bg-white p-4 rounded-2xl border border-blue-100 shadow-sm">
               <h3 className="text-base font-extrabold text-[#0f2c59] mb-3">Accès rapides</h3>
               <div className="flex flex-wrap gap-2">
@@ -284,8 +302,16 @@ export default function AdminApp() {
           />
         )}
 
-        {/* TAB 3: GUIDES */}
-        {activeTab === 'guides' && <GuidesTab />}
+        {/* TAB 3: GUIDES & QR CODE */}
+        {activeTab === 'guides' && (
+          <div className="space-y-8 max-w-6xl mx-auto">
+            <GuidesTab />
+            <div className="border-t border-gray-200 pt-6">
+              <h3 className="text-xl font-bold text-[#0f2c59] mb-4">Générateur de QR Code</h3>
+              <QRCodeGenerator />
+            </div>
+          </div>
+        )}
 
         {/* TAB 4: DOCUMENTS */}
         {activeTab === 'documents' && (
@@ -294,6 +320,20 @@ export default function AdminApp() {
             setDocUploadState={setDocUploadState}
             onAddDocument={handleAddDocument}
           />
+        )}
+
+        {/* TAB 5: PUBLICATIONS */}
+        {activeTab === 'publications' && (
+         <PublicationsTab />
+        )}
+
+        {/* TABS 6, 7 & 8: PAGES EN DÉVELOPPEMENT */}
+        {['users', 'ai', 'settings'].includes(activeTab) && (
+          <div className="max-w-6xl mx-auto flex flex-col items-center justify-center min-h-[400px] bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
+            <div className="text-4xl mb-3">🛠️</div>
+            <h2 className="text-xl font-bold text-[#0f2c59]">Cette page est encore en développement</h2>
+            <p className="text-sm text-gray-500 mt-1">Revenez bientôt pour accéder à ces fonctionnalités.</p>
+          </div>
         )}
       </main>
     </div>
