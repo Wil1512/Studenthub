@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { contentService } from './services/api';
-import type { SearchResultItem, StatusType, VisibilityType, ContentFormData, Stats, DocUploadState } from './types/admin';
+import type { SearchResultItem, StatusType, ContentFormData, Stats, DocUploadState } from './types/admin';
 import { Sidebar } from './components/Admin/Sidebar';
 import { SearchBar } from './components/Admin/Recherche';
 import { RealtimeChart } from './components/Admin/Chart_temp_r';
@@ -32,6 +32,7 @@ export default function AdminApp() {
   const [searchResults, setSearchResults] = useState<SearchResultItem[]>([]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
+  // Le champ visibility est déjà centralisé et géré ici dans le state du formulaire
   const [formData, setFormData] = useState<ContentFormData>({
     id: '',
     title: '',
@@ -39,7 +40,7 @@ export default function AdminApp() {
     summary: '',
     body: '',
     status: 'DRAFT',
-    visibility: 'PRIVATE',
+    visibility: 'PRIVATE', // Valeur par défaut
     category: 'Aides',
     channels: {
       publicWeb: true,

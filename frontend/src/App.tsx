@@ -1,8 +1,8 @@
 
-import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom'; // ou votre système de routing
+
+import { BrowserRouter, Routes, Route } from 'react-router-dom'; 
 import AdminApp from './AdminApp';
-import PublicApp from './PublicApp';
+import PublicApp from './PubliApp';
 
 export default function App() {
   return (

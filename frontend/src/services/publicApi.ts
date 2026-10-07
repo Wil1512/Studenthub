@@ -21,7 +21,19 @@ export interface AiResponse {
   refused: boolean;
 }
 
-const PUBLIC_API_BASE = 'http://localhost:4000/api';
+export interface PublicDocument {
+  id: string;
+  title: string;
+  category: string;
+  description: string;
+  fileType: string;
+  fileSize: string;
+  updatedAt: string;
+  url?: string;
+}
+
+const PUBLIC_API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 
 export const publicService = {
   // Récupérer les actualités réelles HEL
@@ -36,42 +48,42 @@ export const publicService = {
           id: '1',
           title: "Besoin d'un coup de pouce pendant tes études ?",
           category: 'Accompagnement',
-          imageUrl: 'https://www.hel.be/sites/default/files/styles/news/public/coup_de_pouce.jpg',
+          imageUrl: '/images/coup_de_pouce.jpg',
           link: 'https://www.hel.be/coup-de-pouce/'
         },
         {
           id: '2',
           title: 'Nos étudiants ont beaucoup de talent !',
           category: 'Vie étudiante',
-          imageUrl: 'https://www.hel.be/sites/default/files/styles/news/public/talent.jpg',
+          imageUrl: '/images/Capture.png',
           link: 'https://www.hel.be/nos-etudiants-ont-du-talent/'
         },
         {
           id: '3',
           title: "SÉANCES D'INFORMATION",
           category: 'Orientation',
-          imageUrl: 'https://www.hel.be/sites/default/files/styles/news/public/seances_info.jpg',
+          imageUrl: '/images/secance_info_pole.jpg',
           link: 'https://www.hel.be/seances-dinformation/'
         },
         {
           id: '4',
           title: 'Nouveaux certificats organisés à partir de janvier 2026 !',
           category: 'Formation',
-          imageUrl: 'https://www.hel.be/sites/default/files/styles/news/public/certificats.jpg',
+          imageUrl: '/images/S2-horaire-adapté-980x615.jpg',
           link: 'https://www.hel.be/nouveaux-certificats-janvier/'
         },
         {
           id: '5',
           title: 'SIEP Bruxelles & SIEP Namur',
           category: 'Salons',
-          imageUrl: 'https://www.hel.be/sites/default/files/styles/news/public/siep.jpg',
+          imageUrl: '/images/siep_bruxelles.jpg',
           link: 'https://www.hel.be/siep-bruxelles-2/'
         },
         {
           id: '6',
           title: 'Nouvelle cafétéria à Hazinelle',
           category: 'Campus',
-          imageUrl: 'https://www.hel.be/sites/default/files/styles/news/public/cafeteria.jpg',
+          imageUrl: '/images/Réfactoire-153-154-Hazinelle-entre-sol.jpg',
           link: 'https://www.hel.be/nouvelle-cafeteria-a-hazinelle/'
         }
       ];
@@ -158,5 +170,17 @@ export const publicService = {
         refused: true
       };
     }
+  },
+
+  async getDocuments(): Promise<PublicDocument[]> {
+    try {
+      const res = await fetch('http://localhost:4000/api/documents');
+      if (!res.ok) throw new Error('Erreur lors de la récupération des documents');
+      return await res.json();
+    } catch {
+      // Fallback si le serveur backend n'est pas encore démarré
+      return [];
+    }
+
   }
 };
