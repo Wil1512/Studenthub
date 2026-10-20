@@ -14,6 +14,11 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d studenthub"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   # Service Backend (NestJS)
   backend:
@@ -23,11 +28,27 @@ services:
     container_name: studenthub_backend
     restart: always
     ports:
-      - "3000:3000"
+      - "4000:3000"
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-studenthub}
+      - AI_SERVICE_URL=http://ai-service:8000/api/ai/ask
     depends_on:
       - postgres
+  
+  # Service IA 
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: studenthub_ai_service
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_URL=http://host.docker.internal:11434/api/generate
+      - OLLAMA_MODEL=qwen2.5:3b
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   # Service Frontend (React / Vite)
   frontend:
@@ -37,7 +58,7 @@ services:
     container_name: studenthub_frontend
     restart: always
     ports:
-      - "5173:5173"
+      - "3001:5173"
     depends_on:
       - backend
 
