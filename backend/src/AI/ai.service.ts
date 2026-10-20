@@ -12,7 +12,7 @@ export class AiService {
         context_documents: contextDocuments,
       });
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erreur lors de la communication avec le microservice Python IA:', error.message);
       throw error;
     }

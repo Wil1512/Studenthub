@@ -13,29 +13,56 @@ export const ChatbotWidget: React.FC = () => {
     },
   ]);
 
-  const handleSend = (e: React.SyntheticEvent) => {
+  const handleSend = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (!input.trim()) return;
 
+    const userText = input;
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
       sender: 'user',
-      text: input,
+      text: userText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
 
-    setTimeout(() => {
+    try {
+      // Appel vers votre Backend NestJS (port 4000)
+      const response = await fetch('http://localhost:4000/api/ai/ask', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ prompt: userText }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Erreur lors de la communication avec le serveur');
+      }
+
+      const data = await response.json();
+
+      // Récupération de la réponse renvoyée par le microservice IA
       const botReply: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: 'bot',
-        text: 'Merci pour votre question ! Nos ressources publiques et guides sont là pour vous répondre.',
+        text: data.response || "Je n'ai pas reçu de réponse de l'IA.",
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
+
       setMessages((prev) => [...prev, botReply]);
-    }, 1000);
+    } catch (error) {
+      console.error(error);
+      const errorReply: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        sender: 'bot',
+        text: "Désolé, une erreur est survenue lors de la communication avec l'assistant.",
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      setMessages((prev) => [...prev, errorReply]);
+    }
   };
 
   return (
