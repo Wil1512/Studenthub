@@ -17,7 +17,7 @@ COPY . .
 # Exposition du port FastAPI
 EXPOSE 8000
 
-# Healthcheck Docker pour valider l'observabilité (Critère LACS)
+# Healthcheck Docker pour valider l'observabilité 
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
   CMD curl -f http://localhost:8000/health || exit 1
 

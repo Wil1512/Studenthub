@@ -19,7 +19,6 @@ export const contentService = {
     });
 
     if (!response.ok) {
-      // Tente de lire le message d'erreur détaillé renvoyé par NestJS
       const errorBody = await response.json().catch(() => null);
       const message = Array.isArray(errorBody?.message)
         ? errorBody.message.join(', ')
@@ -47,6 +46,24 @@ export const publicationService = {
   async getSavedPublications(): Promise<Content[]> {
     const response = await fetch(`${API_URL}/admin/publications`);
     if (!response.ok) throw new Error('Erreur lors du chargement des publications');
+    return response.json();
+  },
+};
+
+// Ajout du service dédié à l'Assistant IA
+export const aiService = {
+  async askAssistant(question: string) {
+    const response = await fetch(`${API_URL}/api/ai/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => null);
+      throw new Error(errorBody?.message || "Erreur lors de la communication avec l'assistant");
+    }
+
     return response.json();
   },
 };

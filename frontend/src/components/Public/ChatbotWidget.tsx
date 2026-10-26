@@ -4,6 +4,7 @@ import type { ChatMessage } from '../../types/public';
 export const ChatbotWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false); // État de chargement IA
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: '1',
@@ -15,7 +16,7 @@ export const ChatbotWidget: React.FC = () => {
 
   const handleSend = async (e: React.SyntheticEvent) => {
     e.preventDefault();
-    if (!input.trim()) return;
+    if (!input.trim() || isLoading) return;
 
     const userText = input;
     const userMsg: ChatMessage = {
@@ -27,15 +28,16 @@ export const ChatbotWidget: React.FC = () => {
 
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
+    setIsLoading(true); //Activation de l'animation de réflexion
 
     try {
-      // Appel vers votre Backend NestJS (port 4000)
-      const response = await fetch('http://localhost:4000/api/ai/ask', {
+      // Appel vers votre Backend NestJS (port 3000 avec les bons paramètres)
+      const response = await fetch('http://localhost:3000/api/ai/ask', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ prompt: userText }),
+        body: JSON.stringify({ question: userText, context_docs: [] }),
       });
 
       if (!response.ok) {
@@ -48,7 +50,7 @@ export const ChatbotWidget: React.FC = () => {
       const botReply: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: 'bot',
-        text: data.response || "Je n'ai pas reçu de réponse de l'IA.",
+        text: data.response || data.answer || data.text || "Réponse vide",
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
@@ -62,6 +64,8 @@ export const ChatbotWidget: React.FC = () => {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, errorReply]);
+    } finally {
+      setIsLoading(false); // 3. Désactive l'animation dans tous les cas (succès ou erreur)
     }
   };
 
@@ -110,6 +114,18 @@ export const ChatbotWidget: React.FC = () => {
                 <span className="text-[9px] text-gray-400 mt-1 px-1">{msg.timestamp}</span>
               </div>
             ))}
+
+            {/* 4. Affichage dynamique de l'animation de vagues quand l'IA réfléchit */}
+            {isLoading && (
+              <div className="flex flex-col items-start">
+                <div className="bg-white text-gray-500 border border-blue-100 shadow-sm p-3 rounded-2xl rounded-bl-none flex items-center space-x-1.5 w-fit">
+                  <span className="text-xs mr-1"></span>
+                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-bounce"></span>
+                </div>
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleSend} className="p-3 bg-white border-t border-gray-100 flex gap-2">
@@ -118,11 +134,13 @@ export const ChatbotWidget: React.FC = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Posez votre question..."
-              className="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={isLoading} // Désactive l'input pendant que l'IA cherche
+              className="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
             />
             <button
               type="submit"
-              className="px-3 py-2 bg-[#2563eb] hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-colors"
+              disabled={isLoading} // Désactive le bouton pendant le chargement
+              className="px-3 py-2 bg-[#2563eb] hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-colors disabled:opacity-50"
             >
               Envoyer
             </button>
