@@ -174,7 +174,7 @@ export const publicService = {
 
   async getDocuments(): Promise<PublicDocument[]> {
     try {
-      const res = await fetch('http://localhost:4000/api/documents');
+      const res = await fetch('/api/documents');
       if (!res.ok) throw new Error('Erreur lors de la récupération des documents');
       return await res.json();
     } catch {

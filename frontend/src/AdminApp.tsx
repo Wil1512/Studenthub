@@ -9,6 +9,7 @@ import { GuidesTab } from './components/Admin/Guides_Admin';
 import { DocumentsTab } from './components/Admin/Documents_Admin';
 import { QRCodeGenerator } from './components/Admin/QRCodeGenerator';
 import { PublicationsTab } from './components/Admin/Publications_Admin';
+import { TicketsTab } from './components/Admin/Tickets_Admin';
 
 const ADMIN_SEARCH_DATABASE: SearchResultItem[] = [
   { id: 'nav-1', title: 'Tableau de bord', category: 'Navigation', type: 'navigation', tabTarget: 'dashboard' },
@@ -291,6 +292,10 @@ export default function AdminApp() {
         )}
 
         {/* TAB 2: CONTENTS */}
+        {activeTab === 'tickets' && <TicketsTab />}
+
+
+        {/* TAB 3: CONTENTS */}
         {activeTab === 'contents' && (
           <ContentFormTab
             formData={formData}
@@ -302,7 +307,7 @@ export default function AdminApp() {
           />
         )}
 
-        {/* TAB 3: GUIDES & QR CODE */}
+        {/* TAB 4: GUIDES & QR CODE */}
         {activeTab === 'guides' && (
           <div className="space-y-8 max-w-6xl mx-auto">
             <GuidesTab />
@@ -313,7 +318,7 @@ export default function AdminApp() {
           </div>
         )}
 
-        {/* TAB 4: DOCUMENTS */}
+        {/* TAB 5: DOCUMENTS */}
         {activeTab === 'documents' && (
           <DocumentsTab
             docUploadState={docUploadState}
@@ -322,12 +327,12 @@ export default function AdminApp() {
           />
         )}
 
-        {/* TAB 5: PUBLICATIONS */}
+        {/* TAB 6: PUBLICATIONS */}
         {activeTab === 'publications' && (
          <PublicationsTab />
         )}
 
-        {/* TABS 6, 7 & 8: PAGES EN DÉVELOPPEMENT */}
+        {/* TABS 7, 8 & 9: PAGES EN DÉVELOPPEMENT */}
         {['users', 'ai', 'settings'].includes(activeTab) && (
           <div className="max-w-6xl mx-auto flex flex-col items-center justify-center min-h-[400px] bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
             <div className="text-4xl mb-3">🛠️</div>

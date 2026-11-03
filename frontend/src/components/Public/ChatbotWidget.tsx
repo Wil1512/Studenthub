@@ -32,7 +32,7 @@ export const ChatbotWidget: React.FC = () => {
 
     try {
       // Appel vers votre Backend NestJS (port 3000 avec les bons paramètres)
-      const response = await fetch('http://localhost:3000/api/ai/ask', {
+      const response = await fetch('/api/ai/ask', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

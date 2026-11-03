@@ -12,7 +12,6 @@ export const Header: React.FC<HeaderProps> = ({ onSearchChange, searchQuery = ''
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link to="/" className="text-2xl font-black tracking-tight text-white flex items-center gap-2">
-            <span className="bg-blue-600 px-2.5 py-1 rounded-xl text-lg font-bold">SH</span>
             <span>Student HUB</span>
           </Link>
           <span className="hidden md:inline-block text-xs bg-blue-500/30 text-blue-200 px-2.5 py-1 rounded-full font-semibold border border-blue-400/20">
@@ -36,8 +35,8 @@ export const Header: React.FC<HeaderProps> = ({ onSearchChange, searchQuery = ''
         )}
 
         <nav className="flex items-center gap-4 text-sm font-semibold">
-          <Link to="/" className="hover:text-blue-200 transition-colors">
-            Accueil
+          <Link to="/signalement" className="hover:text-blue-200 transition-colors">
+            Signaler un problème
           </Link>
           <Link
             to="/admin"

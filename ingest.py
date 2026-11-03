@@ -46,7 +46,11 @@ def scrape_and_store():
         "https://www.hel.be/inscriptions/",
         "https://www.hel.be/institution-presentation/",
         "https://www.hel.be/bacheliers/",
-        "https://www.hel.be/implantations/"
+        "https://www.hel.be/implantations/",
+        "https://www.hel.be/bachelier-informatique-et-systemes-orientation-technologie-de-linformatique/",
+        "https://progcours.hel.be/cocoon/programmes/TBINFO01_C.html",
+        "https://progcours.hel.be/cocoon/menu/liste",
+        "https://www.hel.be/bachelier-electronique-orientation-electronique-appliquee/"
     ]
 
     for url in urls:

@@ -3,6 +3,8 @@ from pydantic import BaseModel
 from typing import List, Optional
 import requests
 import os
+import json
+from fastapi.responses import StreamingResponse
 from supabase import create_client, Client
 
 app = FastAPI(title="Student HUB - Python AI Service (Ollama Qwen + Supabase)")
@@ -72,11 +74,9 @@ def ask_assistant(payload: QueryRequest):
 
         # 2. Vérification stricte du critère "Refus si absence de données"
         if not retrieved_docs:
-            return AIResponse(
-                answer="Désolé, je ne dispose d'aucune donnée officielle en base pour répondre à votre question. Veuillez contacter l'administration.",
-                sources=[],
-                has_sufficient_data=False
-            )
+            def error_generator():
+                yield f"data: {json.dumps({'chunk': 'Désolé, je ne dispose d\'aucune donnée officielle en base pour répondre à votre question.'})}\n\n"
+            return StreamingResponse(error_generator(), media_type="text/event-stream")
 
         # 3. Construction du contexte et extraction des sources
         sources_list = list(set([doc.title for doc in retrieved_docs]))
@@ -106,7 +106,8 @@ Question de l'étudiant : {payload.question}
                 "prompt": system_prompt,
                 "stream": False,
                 "options": {
-                    "temperature": 0.2
+                    "temperature": 0.2,
+                    "num_predict": 250 #Limite la réponse à 250 tokens maximum
                 }
             },
             timeout=240.0

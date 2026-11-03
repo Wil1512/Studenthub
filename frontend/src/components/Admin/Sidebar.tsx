@@ -7,6 +7,7 @@ interface SidebarProps {
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Tableau de bord' },
+  { id: 'tickets', label: 'Signalements & Tickets'},
   { id: 'contents', label: 'Contenus' },
   { id: 'guides', label: 'Guides' },
   { id: 'documents', label: 'Documents' },
