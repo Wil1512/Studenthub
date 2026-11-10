@@ -31,6 +31,11 @@ export default function PublicApp() {
     fetchData();
   }, []);
 
+  // Déclaration de la fonction de redirection
+  const handleAllPublicationsClick = () => {
+    window.location.href = '/publications';
+  };
+
   // Redirection vers la page globale des guides au clic
   const handleAllGuidesClick = () => {
     window.location.href = '/guides';
@@ -90,7 +95,7 @@ export default function PublicApp() {
                 Consultez le guide interactif complet et toutes les fiches d'accueil de la haute école.
               </p>
             </div>
-            
+
             <div className="flex items-center gap-2 text-blue-600 font-extrabold text-sm group-hover:translate-x-1 transition-transform">
               <span>Accéder aux guides</span>
               <span className="text-lg">&rarr;</span>
@@ -138,6 +143,30 @@ export default function PublicApp() {
             </div>
           )}
         </section>
+
+        {/* ACTUALITÉS & PUBLICATIONS (BLOC UNIQUE CLIQUABLE) */}
+        <section className="mt-6">
+          <button
+            onClick={handleAllPublicationsClick}
+            className="w-full text-left bg-white p-6 sm:p-8 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all group flex items-center justify-between cursor-pointer focus:outline-none"
+          >
+            <div className="space-y-1">
+              <h2 className="text-2xl font-extrabold text-[#0f2c59] group-hover:text-blue-600 transition-colors">
+                Actualités & Publications HEL
+              </h2>
+              <p className="text-sm text-gray-500">
+                Restez informé des dernières annonces officielles, événements et informations de la vie étudiante.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 text-blue-600 font-extrabold text-sm group-hover:translate-x-1 transition-transform">
+              <span>Explorer les publications</span>
+              <span className="text-lg">&rarr;</span>
+            </div>
+          </button>
+        </section>
+
+
 
         {/* VRAIS DOCUMENTS UPLOADÉS DEPUIS L'ADMIN */}
         <section className="space-y-4">

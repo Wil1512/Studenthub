@@ -1,18 +1,31 @@
-import type { Content, CreateContentDto, ContentStatus } from '../types/content';
+import type { Content, CreateContentDto } from '../types/content';
+import type { StatusType, VisibilityType } from '../types/admin';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export const contentService = {
   // Récupérer tous les contenus
   async getAll(): Promise<Content[]> {
-    const response = await fetch(`${API_URL}/admin/contents`);
+    const response = await fetch(`${API_URL}/api/contents`);
     if (!response.ok) throw new Error('Erreur lors du chargement des contenus');
+    return response.json();
+  },
+
+  
+
+  async updateVisibility(id: string, visibility: VisibilityType): Promise<Content> {
+    const response = await fetch(`${API_URL}/api/contents/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visibility }),
+    });
+    if (!response.ok) throw new Error('Erreur lors de la mise à jour de la visibilité');
     return response.json();
   },
 
   // Créer un nouveau contenu
   async create(data: CreateContentDto): Promise<Content> {
-    const response = await fetch(`${API_URL}/admin/contents`, {
+    const response = await fetch(`${API_URL}/api/contents`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
@@ -30,22 +43,35 @@ export const contentService = {
   },
 
   // Mettre à jour le statut
-  async updateStatus(id: string, status: ContentStatus): Promise<Content> {
-    const response = await fetch(`${API_URL}/admin/contents/${id}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
-    });
-    if (!response.ok) throw new Error('Erreur lors de la mise à jour du statut');
-    return response.json();
-  },
+  async updateStatus(id: string, status: StatusType): Promise<Content> {
+  const response = await fetch(`${API_URL}/api/contents/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  
+  if (!response.ok) {
+    const errorBody = await response.text();
+    console.error('Détail exact du backend :', errorBody); // 👈 Regardez ici dans la console F12
+    throw new Error('Erreur lors de la mise à jour du statut');
+  }
+  
+  return response.json();
+  }
 };
 
 export const publicationService = {
   // Récupérer les publications enregistrées
   async getSavedPublications(): Promise<Content[]> {
-    const response = await fetch(`${API_URL}/admin/publications`);
+    const response = await fetch(`${API_URL}/api/contents`);
     if (!response.ok) throw new Error('Erreur lors du chargement des publications');
+    return response.json();
+  },
+
+// Pour la PAGE PUBLIQUE des étudiants : Récupère uniquement les publiés/publics
+  async getPublicPublications(): Promise<Content[]> {
+    const response = await fetch(`${API_URL}/api/contents/public`); // 👈 Route filtrée
+    if (!response.ok) throw new Error('Erreur lors du chargement des publications publiques');
     return response.json();
   },
 };

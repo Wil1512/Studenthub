@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, NotFoundException } from '@ne
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { CreateContentDto, ContentStatus } from './dto/create-content.dto.js';
 import { UpdateStatusDto } from './dto/update-status.dto.js';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class ContentsService {
@@ -67,6 +68,21 @@ export class ContentsService {
     return data;
   }
 
+ 
+  async findPublic() {
+    const { data, error } = await this.supabase
+      .from('contents')
+      .select('*')
+      .eq('status', 'PUBLISHED')   // Exige que le statut soit PUBLISHED
+      .eq('visibility', 'PUBLIC'); // Exige que la visibilité soit PUBLIC
+
+    if (error) {
+      console.error('ERREUR SUPABASE (findPublic):', error);
+      throw new InternalServerErrorException(error.message);
+    }
+    return data;
+  }
+
   // Créer un nouveau contenu
   async create(dto: CreateContentDto) {
     const payload = {
@@ -105,6 +121,18 @@ export class ContentsService {
     if (error) throw new InternalServerErrorException(error.message);
     return data;
   }
+
+  async update(id: string, updateData: any) {
+  const { data, error } = await this.supabase
+    .from('contents')
+    .update(updateData)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
+  return data;
+}
 
   
 

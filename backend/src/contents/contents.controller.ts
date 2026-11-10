@@ -1,9 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, UsePipes, UseGuards, ValidationPipe } from '@nestjs/common';
 import { ContentsService } from './contents.service.js';
 import { CreateContentDto } from './dto/create-content.dto.js';
 import { UpdateStatusDto } from './dto/update-status.dto.js';
+import { SupabaseAuthGuard } from '../Authentification/supabase-auth.guard.js';
 
-@Controller('admin/contents')
+@Controller('contents')
 export class ContentsController {
   constructor(private readonly contentsService: ContentsService) {}
 
@@ -22,6 +23,11 @@ export class ContentsController {
     return this.contentsService.findOne(id);
   }
 
+  @Get('public')
+  findPublic() {
+    return this.contentsService.findPublic();
+  }
+
   @Post()
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
   create(@Body() createContentDto: CreateContentDto) {
@@ -29,8 +35,20 @@ export class ContentsController {
   }
 
   @Patch(':id/status')
+  @UseGuards(SupabaseAuthGuard)
   @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
-  updateStatus(@Param('id') id: string, @Body() updateStatusDto: UpdateStatusDto) {
+  updateStatus(
+    @Param('id') id: string, 
+    @Body() updateStatusDto: UpdateStatusDto
+  ) {
     return this.contentsService.updateStatus(id, updateStatusDto);
   }
+
+  @Patch(':id')
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  update(@Param('id') id: string, @Body() updateData: Record<string, any>) {
+    return this.contentsService.update(id, updateData);
+  }
+
+  
 }

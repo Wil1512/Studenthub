@@ -224,14 +224,6 @@ export default function AdminApp() {
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-blue-50 shadow-sm">
-                <div className="text-3xl font-extrabold text-gray-900">{stats.reviewersCount}</div>
-                <div className="text-xs font-semibold text-[#f59e0b] mt-1 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                  Personnes ayant relu
-                </div>
-              </div>
-
-              <div className="bg-white p-5 rounded-2xl border border-blue-50 shadow-sm">
                 <div className="text-3xl font-extrabold text-gray-900">{stats.documentsCount}</div>
                 <div className="text-xs font-semibold text-[#10b981] mt-1 flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
@@ -239,13 +231,6 @@ export default function AdminApp() {
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-blue-50 shadow-sm">
-                <div className="text-3xl font-extrabold text-gray-900">{stats.aiJobsCount}</div>
-                <div className="text-xs font-semibold text-[#8b5cf6] mt-1 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></span>
-                  Jobs IA en cours
-                </div>
-              </div>
             </div>
 
             <RealtimeChart chartData={chartData} />

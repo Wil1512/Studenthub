@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { contentService } from '../../services/api';
+import { publicationService } from '../../services/api';
 import type { StatusType, VisibilityType } from '../../types/admin';
 
 export const PublicationsTab: React.FC = () => {
@@ -10,7 +11,8 @@ export const PublicationsTab: React.FC = () => {
   const fetchContents = async () => {
     try {
       setLoading(true);
-      const data = await contentService.getAll();
+
+      const data = await publicationService.getSavedPublications();
       setContentsList(data);
     } catch (err) {
       console.error('Erreur chargement publications:', err);
@@ -109,13 +111,12 @@ export const PublicationsTab: React.FC = () => {
                     </td>
                     <td className="py-4 px-4">
                       <span
-                        className={`px-2.5 py-1 text-xs font-extrabold rounded-full ${
-                          item.status === 'PUBLISHED'
+                        className={`px-2.5 py-1 text-xs font-extrabold rounded-full ${item.status === 'PUBLISHED'
                             ? 'bg-green-100 text-green-700'
                             : item.status === 'REVIEW'
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-amber-100 text-amber-700'
-                        }`}
+                              ? 'bg-blue-100 text-blue-700'
+                              : 'bg-amber-100 text-amber-700'
+                          }`}
                       >
                         {item.status}
                       </span>
@@ -124,11 +125,10 @@ export const PublicationsTab: React.FC = () => {
                       <button
                         onClick={() => handleVisibilityToggle(item)}
                         disabled={updatingId === item.id}
-                        className={`px-2.5 py-1 text-xs font-bold rounded-full transition-all ${
-                          item.visibility === 'PUBLIC'
+                        className={`px-2.5 py-1 text-xs font-bold rounded-full transition-all ${item.visibility === 'PUBLIC'
                             ? 'bg-blue-600 text-white hover:bg-blue-700'
                             : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                        }`}
+                          }`}
                       >
                         {item.visibility === 'PUBLIC' ? '🌐 PUBLIC' : '🔒 PRIVATE'}
                       </button>
