@@ -4,8 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 @Injectable()
 export class SupabaseAuthGuard implements CanActivate {
   private supabase = createClient(
-    process.env.SUPABASE_URL || 'http://127.0.0.1:54321',
-    process.env.SUPABASE_KEY || 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH'
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_ANON_KEY! 
   );
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

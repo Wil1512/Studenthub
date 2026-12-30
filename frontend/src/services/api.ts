@@ -1,5 +1,6 @@
 import type { Content, CreateContentDto } from '../types/content';
 import type { StatusType, VisibilityType } from '../types/admin';
+import { supabase } from './supabaseClient';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
@@ -44,15 +45,19 @@ export const contentService = {
 
   // Mettre à jour le statut
   async updateStatus(id: string, status: StatusType): Promise<Content> {
+  const { data: { session } } = await supabase.auth.getSession();
   const response = await fetch(`${API_URL}/api/contents/${id}/status`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${session?.access_token ?? ''}`,
+    },
     body: JSON.stringify({ status }),
   });
   
   if (!response.ok) {
     const errorBody = await response.text();
-    console.error('Détail exact du backend :', errorBody); // 👈 Regardez ici dans la console F12
+    console.error('Détail exact du backend :', errorBody); 
     throw new Error('Erreur lors de la mise à jour du statut');
   }
   

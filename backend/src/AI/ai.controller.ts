@@ -1,13 +1,14 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { AiService } from './ai.service.js'; 
+import { Body, Controller, Post, UsePipes, ValidationPipe } from '@nestjs/common';
+import { AiService } from './ai.service.js';
+import { AskDto } from './ai.dto.js';
 
-@Controller('ai') 
+@Controller('ai')
 export class AiController {
   constructor(private readonly aiService: AiService) {}
 
-  @Post('ask') 
-  async askAssistant(@Body() body: { question: string }) {
-
+  @Post('ask')
+  @UsePipes(new ValidationPipe({ whitelist: true, transform: true }))
+  async askAssistant(@Body() body: AskDto) {
     return this.aiService.askAi(body.question);
   }
 }

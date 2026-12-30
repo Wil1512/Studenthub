@@ -29,20 +29,26 @@ export const Header: React.FC<HeaderProps> = ({ onSearchChange, searchQuery = ''
                 placeholder="Rechercher un document, cours, aide..."
                 className="w-full pl-10 pr-4 py-2 bg-white/10 text-white placeholder-blue-200 border border-blue-400/30 rounded-xl text-sm focus:outline-none focus:bg-white focus:text-gray-900 focus:placeholder-gray-400 transition-all"
               />
-              <span className="absolute left-3.5 top-2.5 text-blue-200 text-sm">🔍</span>
+              <span className="absolute left-3.5 top-2.5 text-blue-200 text-sm"></span>
             </div>
           </div>
         )}
 
         <nav className="flex items-center gap-4 text-sm font-semibold">
+          <Link
+            to="http://localhost/hel-hub/"
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
+          >
+            Acceuil
+          </Link>
           <Link to="/signalement" className="hover:text-blue-200 transition-colors">
             Signaler un problème
           </Link>
           <Link
-            to="/admin"
+            to="/StudentAuth"
             className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-all shadow-sm"
           >
-            Espace Admin →
+            Espace Comptes
           </Link>
         </nav>
       </div>

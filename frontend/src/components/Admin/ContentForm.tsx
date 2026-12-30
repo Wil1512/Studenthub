@@ -156,9 +156,9 @@ export const ContentFormTab: React.FC<ContentFormTabProps> = ({
             <h4 className="font-bold text-xs text-gray-900 mb-2">Flux de validation</h4>
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-gray-500">
               <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-700">DRAFT</span>
-              <span>→</span>
+              <span></span>
               <span className="text-gray-400">REVIEW</span>
-              <span>→</span>
+              <span></span>
               <span className="text-gray-400">PUBLISHED</span>
             </div>
           </div>

@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 
 export const QRCodeGenerator: React.FC = () => {
   // Pointage direct vers la page principale du guide
-  const guideUrl = `https://inclusion-joseph-antique-remarkable.trycloudflare.com/guides`;
+  const guideUrl = `${window.location.origin}/guides`;
 
   const downloadQRCode = () => {
     const svgElement = document.getElementById('admin-qr-code');

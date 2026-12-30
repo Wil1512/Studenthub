@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+
 interface Ticket {
   id: number;
   ticket_number: string;
@@ -17,7 +20,7 @@ export function TicketsTab() {
 
   const fetchTickets = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/tickets');
+      const res = await fetch(`${API_URL}/api/tickets`);
       if (res.ok) {
         const data = await res.json();
         setTickets(data);
@@ -32,7 +35,7 @@ export function TicketsTab() {
   // Fonction pour changer le statut via l'API
   const handleStatusChange = async (id: number, newStatus: string) => {
     try {
-      const res = await fetch(`http://localhost:3000/api/tickets/${id}/status`, {
+      const res = await fetch(`${API_URL}/api/tickets/${id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),

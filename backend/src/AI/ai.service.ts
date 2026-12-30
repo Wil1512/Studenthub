@@ -20,7 +20,7 @@ export class AiService {
 
       // 1. Définir l'URL exacte de FastAPI
 
-      const fastApiUrl = 'http://127.0.0.1:8000/api/ai/ask';
+      const fastApiUrl = process.env.AI_SERVICE_URL ?? 'http://127.0.0.1:8000/api/ai/ask';
 
 
 

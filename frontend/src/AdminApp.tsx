@@ -10,15 +10,13 @@ import { DocumentsTab } from './components/Admin/Documents_Admin';
 import { QRCodeGenerator } from './components/Admin/QRCodeGenerator';
 import { PublicationsTab } from './components/Admin/Publications_Admin';
 import { TicketsTab } from './components/Admin/Tickets_Admin';
+import { AdminUsers } from './components/Admin/AdminUsers';
 
 const ADMIN_SEARCH_DATABASE: SearchResultItem[] = [
   { id: 'nav-1', title: 'Tableau de bord', category: 'Navigation', type: 'navigation', tabTarget: 'dashboard' },
   { id: 'nav-2', title: 'Créer / Modifier Contenu', category: 'Navigation', type: 'navigation', tabTarget: 'contents' },
   { id: 'nav-3', title: 'Gestion des Documents', category: 'Navigation', type: 'navigation', tabTarget: 'documents' },
-  { id: 'nav-4', title: 'Assistant IA', category: 'Navigation', type: 'navigation', tabTarget: 'ai' },
   { id: 'nav-5', title: 'Paramètres du système', category: 'Navigation', type: 'navigation', tabTarget: 'settings' },
-  { id: 'doc-1', title: 'Guide_aides_financieres_2026.pdf', category: 'Document', type: 'document', tabTarget: 'documents' },
-  { id: 'usr-1', title: 'Sophie Martin (Relectrice)', category: 'Utilisateur', type: 'user', tabTarget: 'users' },
 ];
 
 export default function AdminApp() {
@@ -260,7 +258,6 @@ export default function AdminApp() {
                   { target: 'documents', label: 'Importer docs' },
                   { target: 'publications', label: 'Publications' },
                   { target: 'users', label: 'Ajouter utilisateurs' },
-                  { target: 'ai', label: 'Assistant IA' },
                   { target: 'settings', label: 'Paramètres' },
                 ].map((quick) => (
                   <button
@@ -317,8 +314,13 @@ export default function AdminApp() {
          <PublicationsTab />
         )}
 
-        {/* TABS 7, 8 & 9: PAGES EN DÉVELOPPEMENT */}
-        {['users', 'ai', 'settings'].includes(activeTab) && (
+        {/* TAB 7: PUBLICATIONS */}
+
+        {activeTab === 'users' && <AdminUsers />}
+
+
+        {/*PAGES EN DÉVELOPPEMENT */}
+        {['settings'].includes(activeTab) && (
           <div className="max-w-6xl mx-auto flex flex-col items-center justify-center min-h-[400px] bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
             <div className="text-4xl mb-3">🛠️</div>
             <h2 className="text-xl font-bold text-[#0f2c59]">Cette page est encore en développement</h2>

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # Base de données PostgreSQL (compatible Supabase)
   postgres:
@@ -15,7 +13,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d studenthub"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-studenthub}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -28,14 +26,24 @@ services:
     container_name: studenthub_backend
     restart: always
     ports:
-      - "4000:3000"
+      - "3000:3000"
+    env_file:
+      - .env
     environment:
+      - PORT=3000
+      # Dans un conteneur, 127.0.0.1 ne désigne pas ton PC
+      - SUPABASE_URL=${SUPABASE_URL_DOCKER:-http://host.docker.internal:54321}
       - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-studenthub}
       - AI_SERVICE_URL=http://ai-service:8000/api/ai/ask
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
-      - postgres
-  
-  # Service IA 
+      postgres:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
+
+  # Service IA
   ai-service:
     build:
       context: ./ai-service
@@ -58,10 +66,14 @@ services:
     container_name: studenthub_frontend
     restart: always
     ports:
-      - "3001:5173"
+      - "5173:5173"
+    environment:
+      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
+      - VITE_API_URL=http://localhost:3000
+      - VITE_PROXY_TARGET=http://backend:3000
     depends_on:
       - backend
 
 volumes:
   pgdata:
-

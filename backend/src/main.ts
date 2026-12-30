@@ -11,8 +11,9 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       'http://localhost:5173',
-      'https://inclusion-joseph-antique-remarkable.trycloudflare.com',
-      '.trycloudflare.com'
+      /\.trycloudflare\.com$/,
+      // Adresse du site en ligne (ex : https://mon-site.vercel.app)
+      ...(process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : []),
     ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,

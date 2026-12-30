@@ -1,5 +1,5 @@
 # backend/Dockerfile
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -15,8 +15,8 @@ COPY . .
 # Compilation du projet NestJS
 RUN npm run build
 
-# Exposition du port interne du backend (4000)
-EXPOSE 4000
+# Exposition du port interne du backend (3000)
+EXPOSE 3000
 
 # Commande de démarrage
 CMD ["npm", "run", "start:prod"]

@@ -8,17 +8,17 @@ export class TicketsController {
   private transporter;
 
   constructor() {
-    const supabaseUrl = process.env.SUPABASE_URL || 'http://localhost:54321';
-    const supabaseKey = process.env.SUPABASE_KEY || 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
+    const supabaseUrl = process.env.SUPABASE_URL!;
+    const supabaseKey = process.env.SUPABASE_ANON_KEY!;
     this.supabase = createClient(supabaseUrl, supabaseKey);
 
     // Configuration du transporteur d'e-mails
     this.transporter = nodemailer.createTransport({
       host: 'smtp.ethereal.email', 
-      port: 587,
+      port: Number(process.env.SMTP_PORT ?? 587),
       auth: {
-        user: 'neal.yundt@ethereal.email',
-        pass: 'P9JYFfA3aTcx3Xe56X',
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
       },
     });
   }

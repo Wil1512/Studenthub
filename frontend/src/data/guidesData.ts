@@ -35,7 +35,7 @@ export const GUIDES_DATA: Record<string, GuideDetail> = {
         {
           title: "Minerval et droits d'inscription",
           items: [
-            "Montant standard : environ 835 € par année académique.",
+            "Montant standard : environ 1200 € par année académique.",
             "Acompte obligatoire : 50 € lors du dépôt pour valider la pré-inscription.",
             "Possibilité d'étalement du paiement ou d'exonération pour boursiers."
           ]
@@ -75,7 +75,7 @@ export const GUIDES_DATA: Record<string, GuideDetail> = {
         {
           title: "Jobs étudiants sur le campus",
           items: [
-            "Contrat étudiant limité à 600 heures par an à taux réduit.",
+            "Contrat étudiant limité à 650 heures par an à taux réduit.",
             "Offres de tutorat, d'accueil et de soutien administratif."
           ]
         }
@@ -163,9 +163,9 @@ export const GUIDES_DATA: Record<string, GuideDetail> = {
       ]
     }
   },
-  "Transports & Aks": {
+  "Transports ": {
     id: "6",
-    title: "Transports & Aks",
+    title: "Transports",
     subtitle: "TEC, SNCB, Campus",
     color: "bg-indigo-600",
     sourcesCount: 1,

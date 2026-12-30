@@ -18,14 +18,14 @@ export class ContentsController {
     return this.contentsService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.contentsService.findOne(id);
-  }
-
   @Get('public')
   findPublic() {
     return this.contentsService.findPublic();
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.contentsService.findOne(id);
   }
 
   @Post()

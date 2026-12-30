@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+
 interface Publication {
   id: number;
   title: string;
@@ -17,7 +20,7 @@ export function PublicationsPublic() {
   // Récupération des publications depuis l'API NestJS
   const fetchPublications = async () => {
     try {
-      const res = await fetch('http://localhost:3000/api/contents');
+      const res = await fetch(`${API_URL}/api/contents`);
       if (res.ok) {
         const data: Publication[] = await res.json();
         // Filtre de sécurité Frontend : Seules les publications à la fois PUBLISHED et PUBLIC sont conservées
@@ -108,7 +111,7 @@ export function PublicationsPublic() {
                 <div className="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center text-xs text-gray-400">
                   <span>Publication officielle</span>
                   <span className="font-semibold text-blue-600 hover:underline cursor-pointer">
-                    Lire la suite →
+                    Lire la suite 
                   </span>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../services/supabaseClient'; // Ajustez le chemin vers votre supabaseClient si nécessaire
+import { supabase } from '../../services/supabaseClient'; 
 
 interface SidebarProps {
   activeTab: string;
@@ -15,7 +15,6 @@ const NAV_ITEMS = [
   { id: 'documents', label: 'Documents' },
   { id: 'publications', label: 'Publications' },
   { id: 'users', label: 'Utilisateurs' },
-  { id: 'ai', label: 'Assistant IA' },
   { id: 'settings', label: 'Paramètres' },
 ];
 

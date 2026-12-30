@@ -1,138 +1,301 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from typing import List, Optional
-import requests
-import os
 import json
-from fastapi.responses import StreamingResponse
-from supabase import create_client, Client
+import os
+import re
+import unicodedata
+from pathlib import Path
+from typing import List, Optional, Tuple
 
-app = FastAPI(title="Student HUB - Python AI Service (Ollama Qwen + Supabase)")
+import requests
+from fastapi import FastAPI
+from pydantic import BaseModel
 
-# URLs et configurations
+app = FastAPI(title="Student HUB - Python AI Service (JSON + Ollama)")
+
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
-OLLAMA_EMBED_URL = os.getenv("OLLAMA_EMBED_URL", "http://localhost:11434/api/embeddings")
 MODEL_NAME = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "nomic-embed-text")
+DATA_FILE = Path(__file__).parent / "data.json"
 
-# Configuration Supabase (adaptez l'URL et la clé selon votre environnement local)
-SUPABASE_URL = os.getenv("SUPABASE_URL", "http://localhost:54321")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY", "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH")
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+# Seuil minimal pour considérer qu'une entrée de data.json correspond à la question
+MIN_JSON_SCORE = float(os.getenv("MIN_JSON_SCORE", "0.4"))
+
+# Mots sans importance pour la recherche
+STOPWORDS = set(
+    """a ai au aux avec bonjour c ce ces cet cette comment d dans de des dis donc du elle en est et
+faire fait il ils j je l la le les leur m ma me mes moi mon n ne nous on ou par pas peut peux plait pour qu que
+quel quelle quelles quels qui quoi s sa se ses si son sont stp suis sur svp t ta te tes toi ton tu un une va
+vais veux vos votre vous y""".split()
+)
+
+# Mots fréquents : comptent peu et ne suffisent pas à eux seuls
+GENERIC = {
+    "annee",
+    "bloc",
+    "cour",
+    "credit",
+    "donne",
+    "enseigne",
+    "etude",
+    "formation",
+    "hel",
+    "matiere",
+    "prof",
+    "professeur",
+}
+
+# Mots-clés indiquant une question sur l'école (zéro improvisation si absent de data.json)
+SCHOOL_KEYWORDS = {
+    "administration",
+    "bloc",
+    "campus",
+    "contact",
+    "cours",
+    "credit",
+    "ects",
+    "email",
+    "etudiant",
+    "examen",
+    "faculte",
+    "hel",
+    "horaire",
+    "inscription",
+    "local",
+    "matiere",
+    "prof",
+    "professeur",
+    "programme",
+    "secretariat",
+    "stage",
+    "student",
+    "hub",
+}
+
+# Demandes d'explication générales
+EXPLAIN = {"definition", "difference", "explication", "explique", "expliquer"}
+
+ALIASES = {
+    "prof": "professeur",
+    "profs": "professeur",
+    "professeurs": "professeur",
+    "cours": "matiere",
+    "horaires": "horaire",
+    "credits": "credit",
+    "ects": "credit",
+    "inscrire": "inscription",
+    "inscriptions": "inscription",
+}
+
+OFFICIAL_FALLBACK_MESSAGE = (
+    "Désolé, je ne dispose d'aucune donnée officielle en base pour répondre à votre question. "
+    "Veuillez contacter l'administration."
+)
 
 
-class ContextDoc(BaseModel):
-    title: str
-    content: str
-    category: Optional[str] = None
+def tokenize(text: str) -> set:
+    text = unicodedata.normalize("NFD", text.lower())
+    text = "".join(c for c in text if unicodedata.category(c) != "Mn")
+    result = set()
+    for w in re.findall(r"[a-z0-9]+", text):
+        w = ALIASES.get(w, w)
+        if w in STOPWORDS:
+            continue
+        if len(w) > 3 and w[-1] in "sx":
+            w = w[:-1]
+        result.add(w)
+    return result
+
+
+def build_knowledge_base() -> List[Tuple[set, str]]:
+    if not DATA_FILE.exists():
+        print(f"Attention : {DATA_FILE} introuvable.")
+        return []
+
+    db = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    docs: List[Tuple[set, str]] = []
+
+    def add(search_text: str, answer: Optional[str]) -> None:
+        if not answer:
+            return
+        tokens = tokenize(search_text)
+        if tokens:
+            docs.append((tokens, answer))
+
+    # 1. FAQ
+    for item in db.get("faq", []):
+        question = item.get("question", "")
+        response = item.get("response", "")
+        add(f"{question} {response}", response)
+
+    # 2. Unités d'enseignement
+    for bloc, matieres in db.get("unites_enseignement", {}).items():
+        bloc_name = bloc.replace("_", " ")
+        for m in matieres if isinstance(matieres, list) else []:
+            matiere = str(m.get("matiere", "")).strip()
+            prof = str(m.get("prof", "")).strip()
+            credits = m.get("credits", "")
+            answer = (
+                f"Le cours de « {matiere} » ({bloc_name}) est donné par {prof} "
+                f"et vaut {credits} crédits ECTS."
+            )
+            add(
+                f"cours matiere prof professeur donne enseigne credit ects {bloc_name} {matiere} {prof}",
+                answer,
+            )
+
+    # 3. Corps enseignant (fiche globale + entrée par matière)
+    for prof_data in db.get("corps_enseignant", {}).values():
+        if not isinstance(prof_data, dict):
+            continue
+        nom = str(prof_data.get("nom", "")).strip()
+        matieres = [str(x).strip() for x in prof_data.get("matieres", []) if str(x).strip()]
+        if nom and matieres:
+            global_answer = f"{nom} enseigne les matières suivantes : {', '.join(matieres)}."
+            add(f"prof professeur enseigne matiere {nom} {' '.join(matieres)}", global_answer)
+            for matiere in matieres:
+                add(
+                    f"cours matiere prof professeur donne enseigne {nom} {matiere}",
+                    f"Le cours de « {matiere} » est assuré par {nom}.",
+                )
+
+    # 4. Sections contextuelles et administration
+    for section in ("reponses_contextuelles", "administration_et_vie"):
+        for item in db.get(section, []):
+            if not isinstance(item, dict):
+                continue
+            intent = str(item.get("intent", ""))
+            response = str(item.get("response", ""))
+            add(f"{intent} {response}", response)
+
+    return docs
+
+
+KNOWLEDGE = build_knowledge_base()
+
+
+def search_json(question: str) -> Tuple[Optional[str], float]:
+    query = tokenize(question)
+    if not query:
+        return None, 0.0
+
+    def weight(ws: set) -> float:
+        return sum(0.3 if w in GENERIC else 1.0 for w in ws)
+
+    query_weight = weight(query)
+    if query_weight == 0:
+        return None, 0.0
+
+    best_answer: Optional[str] = None
+    best_score: Tuple[float, float] = (0.0, 0.0)
+
+    for doc_words, answer in KNOWLEDGE:
+        common = query & doc_words
+        if not (common - GENERIC):
+            continue
+        coverage = weight(common) / query_weight
+        precision = len(common) / max(len(doc_words), 1)
+        score = (coverage, precision)
+        if score > best_score:
+            best_answer = answer
+            best_score = score
+
+    if best_answer and best_score[0] >= MIN_JSON_SCORE:
+        return best_answer, best_score[0]
+    return None, best_score[0]
+
+
+def is_school_related(question: str) -> bool:
+    tokens = tokenize(question)
+    return bool(tokens & SCHOOL_KEYWORDS)
+
 
 class QueryRequest(BaseModel):
     question: str
-    context_docs: Optional[List[ContextDoc]] = []
+
 
 class AIResponse(BaseModel):
     answer: str
     sources: List[str]
     has_sufficient_data: bool
 
+
 @app.post("/api/ai/ask", response_model=AIResponse)
 def ask_assistant(payload: QueryRequest):
+    question = payload.question.strip()
+    if not question:
+        return AIResponse(
+            answer=OFFICIAL_FALLBACK_MESSAGE,
+            sources=[],
+            has_sufficient_data=False,
+        )
+
+    # 1. Recherche prioritaire dans data.json
+    answer, score = search_json(question)
+    if answer:
+        return AIResponse(
+            answer=answer,
+            sources=["data.json"],
+            has_sufficient_data=True,
+        )
+
+    # 2. Garde-fou : zéro improvisation sur les questions liées à la HEL / scolarité
+    if is_school_related(question):
+        return AIResponse(
+            answer=OFFICIAL_FALLBACK_MESSAGE,
+            sources=["data.json"],
+            has_sufficient_data=False,
+        )
+
+    # 3. Fallback Ollama uniquement pour des explications générales hors données école
+    tokens = tokenize(question)
+    if not (tokens & EXPLAIN):
+        return AIResponse(
+            answer=OFFICIAL_FALLBACK_MESSAGE,
+            sources=["data.json"],
+            has_sufficient_data=False,
+        )
+
     try:
-        # 1. Si aucun document n'est passé explicitement, on interroge Supabase via RAG vectoriel
-        retrieved_docs = list(payload.context_docs)
-        
-        if not retrieved_docs:
-            # Étape A : Générer l'embedding de la question avec Ollama
-            embed_response = requests.post(
-                OLLAMA_EMBED_URL,
-                json={"model": EMBEDDING_MODEL, "prompt": payload.question},
-                timeout=30.0
-            )
-            
-            if embed_response.status_code == 200:
-                query_embedding = embed_response.json().get("embedding")
-                
-                if query_embedding:
-                    # Étape B : Appel de la fonction RPC Supabase match_hel_documents
-                    rpc_res = supabase.rpc("match_hel_documents", {
-                        "query_embedding": query_embedding,
-                        "match_threshold": 0.1,  # Seuil de similarité
-                        "match_count": 3         # Nombre de documents max à récupérer
-                    }).execute()
-
-                    print("DEBUG - Données brutes de Supabase :", rpc_res.data)
-
-                    db_docs = rpc_res.data
-                    print("Résultats de la recherche Supabase :", db_docs)
-                    if db_docs:
-                        for doc in db_docs:
-                            retrieved_docs.append(ContextDoc(
-                                title=doc.get("source_url", "Site officiel HEL"),
-                                content=doc.get("content", ""),
-                                category="HEL Web"
-                            ))
-
-        # 2. Vérification stricte du critère "Refus si absence de données"
-        if not retrieved_docs:
-            def error_generator():
-                yield f"data: {json.dumps({'chunk': 'Désolé, je ne dispose d\'aucune donnée officielle en base pour répondre à votre question.'})}\n\n"
-            return StreamingResponse(error_generator(), media_type="text/event-stream")
-
-        # 3. Construction du contexte et extraction des sources
-        sources_list = list(set([doc.title for doc in retrieved_docs]))
-        formatted_context = "\n\n".join([f"--- Source: {doc.title} ---\n{doc.content}" for doc in retrieved_docs])
-
-        # 4. Prompt RAG strict exigeant la citation des sources
-        system_prompt = f"""Tu es l'assistant virtuel officiel de la Haute École (Student HUB).
-Ta mission est de répondre à la question de l'étudiant en te basant UNIQUEMENT sur les documents fournis ci-dessous.
-
-Règles strictes :
-1. Réponds de façon claire, courtoise et professionnelle.
-2. N'invente aucune information qui ne figure pas dans le texte fourni.
-3. Si le texte fourni ne permet pas de répondre à la question, réponds exactement : "Désolé, les documents fournis ne contiennent pas suffisamment d'informations pour répondre à cette demande."
-4. Cite toujours la ou les sources utilisées à la fin de ta réponse sous la forme : "Sources consultées : [Titre du document]".
-
-Documents officiels disponibles :
-{formatted_context}
-
-Question de l'étudiant : {payload.question}
-"""
-
-        # 5. Appel à Ollama (Qwen) pour la génération de la réponse
         response = requests.post(
             OLLAMA_URL,
             json={
                 "model": MODEL_NAME,
-                "prompt": system_prompt,
+                "system": (
+                    "Tu es un assistant pédagogique. Réponds en français, clairement et brièvement. "
+                    "N'invente jamais d'informations sur la HEL, ses professeurs, ses horaires ou son administration."
+                ),
+                "prompt": question,
                 "stream": False,
-                "options": {
-                    "temperature": 0.2,
-                    "num_predict": 250 #Limite la réponse à 250 tokens maximum
-                }
+                "options": {"temperature": 0.2, "num_predict": 250},
             },
-            timeout=240.0
+            timeout=240,
         )
-
-        if response.status_code != 200:
-            raise HTTPException(status_code=500, detail=f"Erreur Ollama: {response.text}")
-
-        result = response.json()
-        generated_text = result.get("response", "").strip()
-
-        # Vérification si le modèle indique un manque de données
-        insufficient = "ne contiennent pas suffisamment d'informations" in generated_text.lower()
-
+        response.raise_for_status()
+        ollama_answer = response.json().get("response", "").strip()
+        if not ollama_answer:
+            return AIResponse(
+                answer=OFFICIAL_FALLBACK_MESSAGE,
+                sources=[],
+                has_sufficient_data=False,
+            )
         return AIResponse(
-            answer=generated_text,
-            sources=[] if insufficient else sources_list,
-            has_sufficient_data=not insufficient
+            answer=ollama_answer,
+            sources=["ollama"],
+            has_sufficient_data=True,
+        )
+    except (requests.exceptions.RequestException, ValueError) as exc:
+        print(f"Erreur Ollama : {exc}")
+        return AIResponse(
+            answer="L'assistant Ollama est indisponible pour le moment.",
+            sources=[],
+            has_sufficient_data=False,
         )
 
-    except requests.exceptions.RequestException as exc:
-        raise HTTPException(status_code=503, detail=f"Ollama non joignable. Vérifiez qu'Ollama est démarré. Erreur: {str(exc)}")
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erreur interne: {str(e)}")
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "Python AI Engine", "model": MODEL_NAME}
+    return {
+        "status": "ok",
+        "service": "Python AI Engine",
+        "model": MODEL_NAME,
+        "entries_loaded": len(KNOWLEDGE),
+        "min_json_score": MIN_JSON_SCORE,
+    }

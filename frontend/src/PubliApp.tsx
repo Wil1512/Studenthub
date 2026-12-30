@@ -98,7 +98,7 @@ export default function PublicApp() {
 
             <div className="flex items-center gap-2 text-blue-600 font-extrabold text-sm group-hover:translate-x-1 transition-transform">
               <span>Accéder aux guides</span>
-              <span className="text-lg">&rarr;</span>
+              <span className="text-lg"> </span>
             </div>
           </button>
         </section>
@@ -135,7 +135,7 @@ export default function PublicApp() {
                       </h3>
                     </div>
                     <span className="text-xs text-blue-600 font-semibold self-end">
-                      En savoir plus &rarr;
+                      En savoir plus
                     </span>
                   </div>
                 </a>
@@ -161,7 +161,7 @@ export default function PublicApp() {
 
             <div className="flex items-center gap-2 text-blue-600 font-extrabold text-sm group-hover:translate-x-1 transition-transform">
               <span>Explorer les publications</span>
-              <span className="text-lg">&rarr;</span>
+              <span className="text-lg"></span>
             </div>
           </button>
         </section>
